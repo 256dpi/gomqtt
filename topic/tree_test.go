@@ -287,6 +287,23 @@ func TestTreeAllNoDuplicates(t *testing.T) {
 	assert.Equal(t, 1, len(tree.All()))
 }
 
+func TestTreeClean(t *testing.T) {
+	tree := NewStandardTree()
+
+	assert.Empty(t, tree.clean(nil))
+
+	// few values are compared, many are cleaned using a set
+	for _, n := range []int{1, 8, 9, 100} {
+		var values, unique []interface{}
+		for i := 0; i < n; i++ {
+			values = append(values, i, i/2)
+			unique = append(unique, i)
+		}
+
+		assert.Equal(t, unique, tree.clean(values))
+	}
+}
+
 func TestTreeReset(t *testing.T) {
 	tree := NewStandardTree()
 
@@ -425,6 +442,20 @@ func BenchmarkTreeSearchWildcardOne(b *testing.B) {
 func BenchmarkTreeSearchWildcardSome(b *testing.B) {
 	tree := NewStandardTree()
 	tree.Add("foo/bar", 1)
+
+	b.ReportAllocs()
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		tree.Search("#")
+	}
+}
+
+func BenchmarkTreeSearchMany(b *testing.B) {
+	tree := NewStandardTree()
+	for i := 0; i < 30000; i++ {
+		tree.Add(fmt.Sprintf("foo/%d", i), i)
+	}
 
 	b.ReportAllocs()
 	b.ResetTimer()

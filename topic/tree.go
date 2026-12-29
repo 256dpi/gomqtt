@@ -398,11 +398,28 @@ func (t *Tree) search(topic string, node *node, fn func([]interface{}) bool) {
 func (t *Tree) clean(values []interface{}) []interface{} {
 	result := values[:0]
 
+	// compare the values with each other if there are only a few, which is
+	// faster than using a set
+	if len(values) <= 16 {
+		for _, v := range values {
+			if contains(result, v) {
+				continue
+			}
+
+			result = append(result, v)
+		}
+
+		return result
+	}
+
+	// otherwise use a set, as the comparisons grow quadratically
+	seen := make(map[interface{}]struct{}, len(values))
 	for _, v := range values {
-		if contains(result, v) {
+		if _, ok := seen[v]; ok {
 			continue
 		}
 
+		seen[v] = struct{}{}
 		result = append(result, v)
 	}
 
