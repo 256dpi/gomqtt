@@ -219,6 +219,23 @@ func TestTreeSearchWildcard5(t *testing.T) {
 	assert.Equal(t, 1, tree.Search("foo/#")[0])
 }
 
+func TestTreeSearchWildcardOneLevel(t *testing.T) {
+	tree := NewStandardTree()
+
+	tree.Add("foo", 1)
+	tree.Add("foo/bar", 2)
+	tree.Add("foo/bar/baz", 3)
+
+	assert.Equal(t, []interface{}{1}, tree.Search("+"))
+	assert.Equal(t, []interface{}{2}, tree.Search("foo/+"))
+	assert.Equal(t, []interface{}{2}, tree.Search("+/+"))
+	assert.Equal(t, []interface{}{3}, tree.Search("foo/+/+"))
+	assert.Equal(t, []interface{}{3}, tree.Search("+/+/baz"))
+	assert.ElementsMatch(t, []interface{}{2, 3}, tree.Search("foo/+/#"))
+	assert.Empty(t, tree.Search("foo/bar/baz/+"))
+	assert.Nil(t, tree.SearchFirst("foo/bar/baz/+"))
+}
+
 func TestTreeSearchMultiple(t *testing.T) {
 	tree := NewStandardTree()
 
